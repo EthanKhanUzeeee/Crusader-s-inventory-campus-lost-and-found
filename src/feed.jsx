@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { apiConfigured, getPublic } from './api.js';
 import { useSession } from './session.jsx';
-import { Alert, Badge, CATEGORIES, ItemPhoto, Stats, Status, formatTime, itemPath, useLoad } from './ui.jsx';
+import { Alert, Badge, CATEGORIES, ItemPhoto, Stats, Status, formatTime, hasItemPhoto, itemPath, useLoad } from './ui.jsx';
 
 function ItemCard({ item }) {
   const found = item.type === 'FOUND';
@@ -46,6 +46,8 @@ export function Home() {
   }, [location.key, location.hash]);
 
   const stats = load.data?.stats;
+  const itemsWithPhotos = load.data?.items.filter(hasItemPhoto) ?? [];
+  const filtered = Boolean(category || query);
   return (
     <main className="page-width home">
       <section className="hero" aria-labelledby="hero-title">
@@ -84,10 +86,10 @@ export function Home() {
         </div>
         {load.loading && <Status>Loading campus items…</Status>}
         <Alert>{load.error && (apiConfigured ? load.error : 'Connect the Apps Script web app to load campus items.')}</Alert>
-        {load.data && (load.data.items.length
-          ? <div className="item-grid">{load.data.items.map(item => <ItemCard key={item.item_id} item={item} />)}</div>
-          : <div className="empty panel"><h2>No {type.toLowerCase()} items match</h2>
-            <p>Try a different item type or search term.</p>
+        {load.data && (itemsWithPhotos.length
+          ? <div className="item-grid">{itemsWithPhotos.map(item => <ItemCard key={item.item_id} item={item} />)}</div>
+          : <div className="empty panel"><h2>No {type.toLowerCase()} items with photos{filtered ? ' match' : ''}</h2>
+            {filtered && <p>Try a different item type or search term.</p>}
             {(category || keyword) && <button className="button button-secondary button-small" onClick={() => { setCategory(''); setKeyword(''); setQuery(''); }}>Clear filters</button>}
           </div>)}
       </section>

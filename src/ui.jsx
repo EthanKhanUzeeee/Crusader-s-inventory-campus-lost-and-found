@@ -9,7 +9,6 @@ export function Nav() {
   const office = user?.role === 'OFFICE';
   return (
     <nav className="nav page-width" aria-label={office ? 'Office navigation' : 'Main navigation'}>
-      <Link to={office ? '/office' : '/home'} className="nav-mark" aria-label="Crusader’s Inventory home">EC</Link>
       <Link to={office ? '/office' : '/home'} className="nav-home">Home</Link>
       <Link to={office ? '/office?tab=inventory' : '/home#browse'}>Browse</Link>
       <Link to="/about">About us</Link>
@@ -66,13 +65,19 @@ export function Button({ children, secondary, danger, className = '', ...props }
   return <button className={'button ' + (danger ? 'button-danger ' : secondary ? 'button-secondary ' : '') + className} {...props}>{children}</button>;
 }
 
+function itemPhotoSource(item) {
+  return [item.image_preview_url, item.image_url].find(url => typeof url === 'string' &&
+    (/^\/assets\/[\w.-]+$/.test(url) || /^https:\/\/(?:drive\.google\.com|[\w.-]+\.googleusercontent\.com)\//.test(url)));
+}
+
+export function hasItemPhoto(item) { return Boolean(itemPhotoSource(item)); }
+
 export function ItemPhoto({ item, detail = false, renderBadges }) {
   const source = detail && item.image_url === '/assets/sample-bottle-card.png'
-    ? '/assets/sample-bottle-detail.png' : item.image_preview_url || item.image_url;
+    ? '/assets/sample-bottle-detail.png' : itemPhotoSource(item);
   const [failed, setFailed] = useState('');
-  const safe = typeof source === 'string' && (/^\/assets\/[\w.-]+$/.test(source) || /^https:\/\/(?:drive\.google\.com|[\w.-]+\.googleusercontent\.com)\//.test(source));
   const driveLink = /^https:\/\/drive\.google\.com\//.test(item.image_url || '') ? item.image_url : null;
-  if (!safe || failed === source) {
+  if (!source || failed === source) {
     return <>{renderBadges?.(false)}{driveLink && (
       <a className="text-link item-photo-link" href={driveLink} target="_blank" rel="noreferrer">Open item photo</a>
     )}</>;
