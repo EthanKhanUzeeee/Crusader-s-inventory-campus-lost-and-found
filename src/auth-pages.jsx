@@ -38,8 +38,10 @@ export function AuthPage({ register = false }) {
   return (
     <main className="auth-layout">
       <div className="auth-art" aria-hidden="true">
-        <img className="auth-shadow" src={'/assets/knight-' + art + '-shadow.svg'} alt="" />
-        <img className="auth-knight" src={'/assets/knight-' + art + '.png'} alt="" />
+        <div className="auth-illustration">
+          <img className="auth-shadow" src={'/assets/knight-' + art + '-shadow.svg'} alt="" />
+          <img className="auth-knight" src={'/assets/knight-' + art + '.png'} alt="" />
+        </div>
       </div>
       <div className="auth-column">
         <form className="auth-form" onSubmit={submit} key={art}>
