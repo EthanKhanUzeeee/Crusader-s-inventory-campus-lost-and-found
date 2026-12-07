@@ -66,19 +66,21 @@ export function Button({ children, secondary, danger, className = '', ...props }
   return <button className={'button ' + (danger ? 'button-danger ' : secondary ? 'button-secondary ' : '') + className} {...props}>{children}</button>;
 }
 
-export function ItemPhoto({ item, detail = false }) {
+export function ItemPhoto({ item, detail = false, renderBadges }) {
   const source = detail && item.image_url === '/assets/sample-bottle-card.png'
     ? '/assets/sample-bottle-detail.png' : item.image_preview_url || item.image_url;
   const [failed, setFailed] = useState('');
   const safe = typeof source === 'string' && (/^\/assets\/[\w.-]+$/.test(source) || /^https:\/\/(?:drive\.google\.com|[\w.-]+\.googleusercontent\.com)\//.test(source));
   const driveLink = /^https:\/\/drive\.google\.com\//.test(item.image_url || '') ? item.image_url : null;
+  if (!safe || failed === source) {
+    return <>{renderBadges?.(false)}{driveLink && (
+      <a className="text-link item-photo-link" href={driveLink} target="_blank" rel="noreferrer">Open item photo</a>
+    )}</>;
+  }
   return (
     <div className={'item-photo' + (detail ? ' item-photo-detail' : '')}>
-      {safe && failed !== source
-        ? <img src={source} alt={item.item_name} loading={detail ? 'eager' : 'lazy'} onError={() => setFailed(source)} />
-        : driveLink
-          ? <a href={driveLink} target="_blank" rel="noreferrer">Open item photo</a>
-          : <span>{detail ? 'No photo available' : 'Item photo'}</span>}
+      <img src={source} alt={item.item_name} loading={detail ? 'eager' : 'lazy'} onError={() => setFailed(source)} />
+      {renderBadges?.(true)}
     </div>
   );
 }

@@ -10,10 +10,11 @@ function ItemCard({ item }) {
   const url = item.status === 'SEARCHING' ? '/report/found?related=' + encodeURIComponent(item.item_id) : itemPath(item.item_id);
   return (
     <article className="item-card">
-      <div className="card-photo">
-        <ItemPhoto item={item} />
-        <div className="card-badges"><Badge tone="id">{item.item_id}</Badge><Badge>{item.status}</Badge></div>
-      </div>
+      <ItemPhoto item={item} renderBadges={overPhoto => (
+        <div className={overPhoto ? 'card-badges card-badges-over-photo' : 'card-badges'}>
+          <Badge tone="id">{item.item_id}</Badge><Badge>{item.status}</Badge>
+        </div>
+      )} />
       <div className="card-details">
         <h2><Link to={itemPath(item.item_id)}>{item.item_name}</Link></h2>
         <p>{found ? 'Found at ' : 'Last seen at '}{item.location}{['UNCLAIMED', 'SEARCHING'].includes(item.status) && ' • ' + (item.overdue ? 'Overdue' : item.days_left + 'd left')}</p>
