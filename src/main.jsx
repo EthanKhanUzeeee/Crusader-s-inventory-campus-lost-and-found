@@ -33,7 +33,8 @@ function About() {
   return <main className="page-width page-content">
     <PageHeading title="About us" />
     <section className="panel about-panel">
-      <p>The campus lost and found helps students report missing items, return belongings, and confirm ownership through the campus office.</p>
+      <p>The Campus Lost & Found is the central hub for reporting misplaced belongings, logging turned-in items, and verifying ownership safely through the campus office. Built with privacy-first verification, every claim requires unique identifying details before an item is released—keeping campus property secure and honest.
+         Developed as a CSCC 20 Object-Oriented Programming (OOP) Finals Project.</p>
       <Link className="button" to={user?.role === 'OFFICE' ? '/office' : '/home'}>Done</Link>
     </section>
   </main>;
